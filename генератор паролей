@@ -1,0 +1,86 @@
+import kotlin.random.Random
+
+fun main() {
+    val digits = "0123456789"
+    val lowercaseLetters = "abcdefghijklmnopqrstuvwxyz"
+    val uppercaseLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    val punctuation = "!#$%&*+-=?@^_"
+
+    // Запрос данных у пользователя
+    print("Сколько паролей сгенерировать? ")
+    val n = readlnOrNull()?.toIntOrNull() ?: run {
+        println("Ошибка: Введите число")
+        return
+    }
+
+    print("Какой длины сгенерировать пароль? ")
+    val length = readlnOrNull()?.toIntOrNull() ?: run {
+        println("Ошибка: Введите число")
+        return
+    }
+
+    print("Включать ли цифры 0123456789? Введите Да(д) или Нет(н) ")
+    val includeDigits = readlnOrNull()
+
+    print("Включать ли прописные буквы ABCDEFGHIJKLMNOPQRSTUVWXYZ? Введите Да(д) или Нет(н) ")
+    val includeUppercase = readlnOrNull()
+
+    print("Включать ли строчные буквы abcdefghijklmnopqrstuvwxyz? Введите Да(д) или Нет(н) ")
+    val includeLowercase = readlnOrNull()
+
+    print("Включать ли символы !#$%&*+-=?@^_? Введите Да(д) или Нет(н) ")
+    val includePunctuation = readlnOrNull()
+
+    // Генерация паролей
+    val passwords = generatePasswords(n, length, includeDigits, includeUppercase, includeLowercase, includePunctuation)
+
+    if (passwords.isNotEmpty()) {
+        println("\nСгенерированные пароли:")
+        passwords.forEach { println(it) }
+    }
+}
+
+fun generatePasswords(
+    n: Int,
+    length: Int,
+    includeDigits: String?,
+    includeUppercase: String?,
+    includeLowercase: String?,
+    includePunctuation: String?
+): List<String> {
+    val chars = StringBuilder()
+
+    // Формируем набор допустимых символов
+    if (includeDigits?.lowercase() in listOf("да", "д")) {
+        chars.append("0123456789")
+    }
+    if (includeUppercase?.lowercase() in listOf("да", "д")) {
+        chars.append("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+    }
+    if (includeLowercase?.lowercase() in listOf("да", "д")) {
+        chars.append("abcdefghijklmnopqrstuvwxyz")
+    }
+    if (includePunctuation?.lowercase() in listOf("да", "д")) {
+        chars.append("!#$%&*+-=?@^_")
+    }
+
+    // Проверяем, что выбран хотя бы один тип символов
+    if (chars.isEmpty()) {
+        println("Ошибка: Не выбран ни один тип символов для пароля")
+        return emptyList()
+    }
+
+    val charPool = chars.toString()
+    val passwords = mutableListOf<String>()
+
+    // Генерируем пароли
+    repeat(n) {
+        val password = StringBuilder()
+        repeat(length) {
+            val randomIndex = Random.nextInt(charPool.length)
+            password.append(charPool[randomIndex])
+        }
+        passwords.add(password.toString())
+    }
+    return passwords
+}
